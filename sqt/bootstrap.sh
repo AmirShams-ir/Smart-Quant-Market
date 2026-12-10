@@ -218,8 +218,8 @@ if command -v resolvectl >/dev/null 2>&1 &&
   backup_file /etc/systemd/resolved.conf.d/market-adviser.conf
   cat > /etc/systemd/resolved.conf.d/market-adviser.conf <<'EOF'
 [Resolve]
-DNS=1.1.1.1 1.0.0.1 8.8.8.8 8.8.4.4
-FallbackDNS=9.9.9.9 149.112.112.112
+DNS=1.1.1.1 8.8.8.8 9.9.9.9 208.67.222.222
+FallbackDNS=1.0.0.1 8.8.4.4 149.112.112.112 208.67.220.220
 DNSSEC=allow-downgrade
 Cache=yes
 EOF
@@ -236,6 +236,19 @@ for host in deb.debian.org archive.ubuntu.com github.com; do
   if getent ahosts "$host" >/dev/null 2>&1; then network_ok=true; break; fi
 done
 $network_ok || die "DNS/network connectivity check failed. Fix network access and rerun."
+
+# ---------------------------------------------------------------------------
+# NTP Setting.
+# ---------------------------------------------------------------------------
+cat > /etc/systemd/timesyncd.conf.d/ipv4.conf <<'EOF'
+[Time]
+NTP=162.159.200.1 162.159.200.123
+FallbackNTP=185.248.188.98
+EOF
+
+timedatectl show-timesync --all
+timedatectl set-ntp true
+timedatectl status
 
 # ---------------------------------------------------------------------------
 # Update base system and install tools required by the application's installer.
